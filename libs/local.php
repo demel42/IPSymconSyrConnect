@@ -6,6 +6,7 @@ trait SyrConnectLocalLib
 {
     public static $IS_SERVERERROR = IS_EBASE + 12;
     public static $IS_HTTPERROR = IS_EBASE + 13;
+    public static $IS_NOBULKCALL = IS_EBASE + 14;
 
     private function GetFormStatus()
     {
@@ -13,6 +14,7 @@ trait SyrConnectLocalLib
 
         $formStatus[] = ['code' => self::$IS_SERVERERROR, 'icon' => 'error', 'caption' => 'Instance is inactive (server error)'];
         $formStatus[] = ['code' => self::$IS_HTTPERROR, 'icon' => 'error', 'caption' => 'Instance is inactive (http error)'];
+        $formStatus[] = ['code' => self::$IS_NOBULKCALL, 'icon' => 'error', 'caption' => 'Instance is inactive (bulk call not supported)'];
 
         return $formStatus;
     }

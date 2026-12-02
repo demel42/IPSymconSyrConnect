@@ -18,7 +18,7 @@
 
 Anschluss der Geräte der Firma *Syr* der Modellreihe *Connect* über die [öffentliche API](https://iotsyrpublicapi.z1.web.core.windows.net/#einleitung) im lokalen Netzwerk.
 
-Grundsätzlich werden alle dort aufgeführten Modelle unterstützt; derzeit ist nur das *SafeTech +* ausprogrammiert. Die anderen, in dieser Dokumentation aufgeführten, Modelle, bitte an den Autor wenden.
+Grundsätzlich werden alle dort aufgeführten Modelle unterstützt; derzeit sind nur *SafeTech +* und *SafeTech* ausprogrammiert. Die anderen, in dieser Dokumentation aufgeführten, Modelle, bitte an den Autor wenden.
 
 Es werden alle relevanten Werte ausgelesen und die notwendigen Steuerungen abgebildet; Parametrierung etc. muss über die Hersteller-eigenen Methoden vorgenommen werden.
 
@@ -71,7 +71,13 @@ Löscht die aktuelle Meldung
 |                           |          |              | |
 | Host                      | string   |              | Hostname/IP des Gerätes |
 |                           |          |              | |
-| Gerätetyp                 | int      | 0            | Derzeit nur (0=kein, 1=SafeTech+) |
+| Port                      | int      | 5333         | Port der lokalen API |
+|                           |          |              | |
+| Gerätetyp                 | int      | 0            | Derzeit nur 0=kein, 2=SafeTech+, 5=SafeTech |
+|                           |          |              | |
+| Sammelabruf               | boolean  | false        | (undokumentierten) Sammelabruf statt Einzelabrufen pro Variable verwenden; deutlich schneller. Unterstützt das Gerät ihn nicht (mehr), geht die Instanz in den Status „Sammelabruf nicht unterstützt“ |
+|                           |          |              | |
+| Leckagebegrenzungen       | boolean  | false        | Variablen für aktuelle Leckagebegrenzungen anlegen |
 |                           |          |              | |
 | Aktualisierungsintervall  | int      | 60           | Intervall in Sekunden |
 |                           |          |              | |
@@ -128,14 +134,4 @@ SyrConnect.Volume
 
 ## 7. Versions-Historie
 
-- 1.2 @ 11.05.2026 15:02
-  - Fix: Änderung von deprecated php code
-  - update submodule CommonStubs
-
-- 1.1 @ 26.01.2026 17:49
-  - Neu: Integration eine SafeTech (ohne "Plus")
-  - Neu: Abrufen der aktuellen Grenzwerte der Leckage-Erkennung und Angabe der prozentualern Ausnutzung dieser Grenzen
-  - Fix: "vendor" angegeben
-
-- 1.0 @ 23.08.2025 10:35
-  - Initiale Version
+Siehe [CHANGELOG.md](CHANGELOG.md).

@@ -63,12 +63,13 @@
 			"Leakage warning": "Leckagewarnung",
 			"Power interruption": "Stromausfall",
 
-			"__opions__": "DeviceType",
+			"__options__": "DeviceType",
             "none": "keine",
             "TrioDFR LS": "TrioDFR LS",
-            "SafeTech +": "SafeTech +",
+            "SafeTech plus": "SafeTech Plus",
             "NeoSoft 2500": "NeoSoft 2500",
             "NeoSoft 5000": "NeoSoft 5000",
+            "SafeTech": "SafeTech",
 
 			"__options__": "ValveState",
 			"Unknown valve state": "Unbekannter Ventil-Status",
@@ -89,6 +90,7 @@
 			"__status__": "",
 			"Instance is inactive (server error)": "Instanz ist inaktiv (Serverfehler)",
 			"Instance is inactive (http error)": "Instanz ist inaktiv (HTTP-Fehler)",
+			"Instance is inactive (bulk call not supported)": "Instanz ist inaktiv (Sammelabruf nicht unterstützt)",
 
 			"__end__": ""
 		}

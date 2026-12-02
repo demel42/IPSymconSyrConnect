@@ -1,0 +1,29 @@
+# Versions-Historie
+
+- 1.3 @ 02.12.2026 13:40
+  - Neu: optional Verwendung des (undokumentierten) Sammelabrufs ("all") anstelle vieler einzelner Abrufe
+    - wird der Sammelabruf vom Gerät nicht (mehr) unterstützt, geht die Instanz in den Status "Instanz ist inaktiv (Sammelabruf nicht unterstützt)" (mit Meldung im Log); dann die Option abschalten
+  - Neu: Geheimnisse (z. B. WLAN-Key) im Debug ausblenden; Anzeige bei Bedarf im Panel "Information" befristet einschaltbar
+  - Änderung: ein Datenabruf wird bei Fehlschlag wegen Nicht-Erreichbarkeit des Geräte-Service (Verbindung abgelehnt) bis zu 2 mal wiederholt; Verbindungsaufbau max. 5s; nach einem Server-/Verbindungsfehler entfallen die restlichen Einzelabrufe des Durchlaufs
+  - Änderung: "Zustand prüfen" zeigt nur die Werte an, die das Gerät liefert; LAN-Angaben nur bei Geräten mit LAN-Schnittstelle
+  - Fix: Rückgabe-Status der Datenabfrage wird korrekt beachtet; nicht gelieferte Werte überschreiben keine Variablen mehr
+  - Fix: Quittieren der aktuellen Nachricht schlug fehl (fehlerhafter Methodenname)
+  - Fix: Timer wird beim Systemstart nicht mehr gesetzt, wenn die Instanz deaktiviert ist
+  - Fix: Gerätepfad für TrioDFR LS laut API "trio" (Gerätetyp derzeit noch nicht auswählbar)
+  - Versions-Historie nach CHANGELOG.md verschoben
+  - update submodule CommonStubs
+    - MaskSecrets(), unmaskierte Debug-Ausgabe auf Zeit
+    - GetOAuthState(), CheckOAuthState(), ClearOAuthState()
+    - Fix GetArrayElem(), UnregisterHook(); Submodul .style entfernt
+
+- 1.2 @ 11.05.2026 15:02
+  - Fix: Änderung von deprecated php code
+  - update submodule CommonStubs
+
+- 1.1 @ 26.01.2026 17:49
+  - Neu: Integration eine SafeTech (ohne "Plus")
+  - Neu: Abrufen der aktuellen Grenzwerte der Leckage-Erkennung und Angabe der prozentualern Ausnutzung dieser Grenzen
+  - Fix: "vendor" angegeben
+
+- 1.0 @ 23.08.2025 10:35
+  - Initiale Version

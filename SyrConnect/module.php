@@ -14,6 +14,11 @@ class SyrConnect extends IPSModule
 
     private $SemaphoreID;
 
+    private static $SECRET_FIELDS = ['getWFK', 'setWFK'];
+
+    // wird bei einem Server-/Verbindungsfehler gesetzt, damit die restlichen Einzelabrufe eines Durchlaufs unterbleiben
+    private $serverFailed = false;
+
     private function GetSemaphoreTM()
     {
         $semaphoreTM = 5 * 1000;
@@ -45,6 +50,8 @@ class SyrConnect extends IPSModule
         $this->RegisterPropertyInteger('port', 5333);
 
         $this->RegisterPropertyInteger('device_type', self::$DEVICE_TYPE_NONE);
+
+        $this->RegisterPropertyBoolean('use_all', false);
 
         $this->RegisterPropertyBoolean('with_limits', false);
 
@@ -88,7 +95,10 @@ class SyrConnect extends IPSModule
         parent::MessageSink($timestamp, $senderID, $message, $data);
 
         if ($message == IPS_KERNELMESSAGE && $data[0] == KR_READY) {
-            $this->SetUpdateInterval();
+            $module_disable = $this->ReadPropertyBoolean('module_disable');
+            if ($module_disable == false) {
+                $this->SetUpdateInterval();
+            }
         }
     }
 
@@ -278,6 +288,12 @@ class SyrConnect extends IPSModule
 
         $formElements[] = [
             'type'    => 'CheckBox',
+            'name'    => 'use_all',
+            'caption' => 'Use of the (undocumented) bulk call instead of individual calls per variable',
+        ];
+
+        $formElements[] = [
+            'type'    => 'CheckBox',
             'name'    => 'with_limits',
             'caption' => 'Variables for current leakage limitations',
         ];
@@ -338,7 +354,7 @@ class SyrConnect extends IPSModule
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
+        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;
@@ -354,6 +370,8 @@ class SyrConnect extends IPSModule
 
     private function TestAccess()
     {
+        $this->serverFailed = false;
+
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
             $msg = $this->GetStatusText() . PHP_EOL;
@@ -362,240 +380,333 @@ class SyrConnect extends IPSModule
         }
 
         $device_type = $this->ReadPropertyInteger('device_type');
+        $use_all = $this->ReadPropertyBoolean('use_all');
+
         $msg = $this->DeviceType2String($device_type);
 
         if ($device_type != self::$DEVICE_TYPE_NONE) {
+            $jdata = false;
+            if ($use_all) {
+                if ($this->RetrieveData('all', $jdata) == false) {
+                    $this->PopupMessage($this->GetStatusText() . PHP_EOL);
+                    return;
+                }
+                $this->SendDebug(__FUNCTION__, 'jdata=' . $this->MaskSecrets($jdata, [], self::$SECRET_FIELDS), 0);
+            }
+
             $msg = $this->Translate('Model') . ': ' . $msg . PHP_EOL;
 
             $msg .= PHP_EOL;
 
-            $val = $this->RetrieveData('VER');
-            $msg .= $this->Translate('Firmware') . ': ' . $val . PHP_EOL;
+            if ($this->GetData($jdata, 'VER', $val)) {
+                $msg .= $this->Translate('Firmware') . ': ' . $val . PHP_EOL;
+            }
 
-            $val = $this->RetrieveData('SRN');
-            $msg .= $this->Translate('Serial number') . ': ' . $val . PHP_EOL;
+            if ($this->GetData($jdata, 'SRN', $val)) {
+                $msg .= $this->Translate('Serial number') . ': ' . $val . PHP_EOL;
+            }
 
             $msg .= PHP_EOL;
 
             $msg .= $this->Translate('WLAN') . PHP_EOL;
-            $val = $this->RetrieveData('WFC');
-            if ($val !== false) {
+            if ($this->GetData($jdata, 'WFC', $val) && $val != '') {
                 $msg .= ' - ' . $this->Translate('SSID') . ': ' . $val . PHP_EOL;
 
-                $val = (int) $this->RetrieveData('WFS');
-                $msg .= ' - ' . $this->Translate('Status') . ': ' . $this->WlanState2String($val) . PHP_EOL;
-
-                if ($val == self::$WLAN_STATE_CONNECTED) {
-                    $val = (int) $this->RetrieveData('WFR');
-                    $msg .= ' - ' . $this->Translate('Signal strengh') . ': ' . $val . '%' . PHP_EOL;
-
-                    $val = $this->RetrieveData('WIP');
-                    $msg .= ' - ' . $this->Translate('IP') . ': ' . $val . PHP_EOL;
-
-                    $val = $this->RetrieveData('WGW');
-                    $msg .= ' - ' . $this->Translate('Gateway') . ': ' . $val . PHP_EOL;
+                $wlan_state = false;
+                if ($this->GetData($jdata, 'WFS', $val)) {
+                    $wlan_state = (int) $val;
+                    $msg .= ' - ' . $this->Translate('Status') . ': ' . $this->WlanState2String($wlan_state) . PHP_EOL;
                 }
-                switch ($device_type) {
-                    case self::$DEVICE_TYPE_SAFETECH:
-                        $val = $this->RetrieveData('MAC');
-                        break;
-                    default:
-                        $val = $this->RetrieveData('MAC1');
-                        break;
+
+                if ($wlan_state === self::$WLAN_STATE_CONNECTED) {
+                    if ($this->GetData($jdata, 'WFR', $val)) {
+                        $msg .= ' - ' . $this->Translate('Signal strengh') . ': ' . intval($val) . '%' . PHP_EOL;
+                    }
+
+                    if ($this->GetData($jdata, 'WIP', $val)) {
+                        $msg .= ' - ' . $this->Translate('IP') . ': ' . $val . PHP_EOL;
+                    }
+
+                    if ($this->GetData($jdata, 'WGW', $val)) {
+                        $msg .= ' - ' . $this->Translate('Gateway') . ': ' . $val . PHP_EOL;
+                    }
                 }
-                $msg .= ' - ' . $this->Translate('MAC') . ': ' . $val . PHP_EOL;
             } else {
                 $msg .= ' - ' . $this->Translate('not configured') . PHP_EOL;
             }
-
-            $msg .= PHP_EOL;
-
             switch ($device_type) {
                 case self::$DEVICE_TYPE_SAFETECH:
+                    $ret = $this->GetData($jdata, 'MAC', $val);
                     break;
                 default:
-                    $msg .= $this->Translate('LAN') . PHP_EOL;
-
-                    $val = $this->RetrieveData('EIP');
-                    $msg .= ' - ' . $this->Translate('IP') . ': ' . $val . PHP_EOL;
-
-                    $val = $this->RetrieveData('EGW');
-                    $msg .= ' - ' . $this->Translate('Gateway') . ': ' . $val . PHP_EOL;
-
-                    $val = $this->RetrieveData('MAC2');
-                    $msg .= ' - ' . $this->Translate('MAC') . ': ' . $val . PHP_EOL;
+                    $ret = $this->GetData($jdata, 'MAC1', $val);
                     break;
             }
-
-            $msg .= PHP_EOL;
-
-            $val = (float) $this->RetrieveData('SLE');
-            if ($val > 0) {
-                $msg .= $this->Translate('Self-learning phase active') . PHP_EOL;
-
-                $msg .= ' - ' . $this->TranslateFormat('Remaining duration: {$dur}', ['{$dur}' => $this->seconds2duration($val)]) . PHP_EOL;
-
-                $val = $this->RetrieveData('SLF');
-                $msg .= ' - ' . $this->TranslateFormat('Max. flow rate: {$flow} l/h', ['{$flow}' => $val]) . PHP_EOL;
-
-                $val = $this->RetrieveData('SLV');
-                $msg .= ' - ' . $this->TranslateFormat('Max. volume: {$vol} l', ['{$vol}' => $val]) . PHP_EOL;
-
-                $val = (float) $this->RetrieveData('SLT');
-                $msg .= ' - ' . $this->TranslateFormat('Max. duration: {$dur}', ['{$dur}' => $this->seconds2duration($val)]) . PHP_EOL;
-            } else {
-                $msg .= $this->Translate('Self-learning phase inactive') . PHP_EOL;
+            if ($ret) {
+                $msg .= ' - ' . $this->Translate('MAC') . ': ' . $val . PHP_EOL;
             }
 
             $msg .= PHP_EOL;
-            $val = (float) $this->RetrieveData('NPS');
-            if ($val > 0) {
-                $msg .= $this->Translate('No withdrawal since') . ' ' . $this->seconds2duration($val) . PHP_EOL;
-            } else {
-                $msg .= $this->Translate('Withdrawal active') . PHP_EOL;
+
+            // LAN nur, wenn das Gerät eine LAN-Schnittstelle hat (EIP wird geliefert)
+            if ($this->GetData($jdata, 'EIP', $val)) {
+                $msg .= $this->Translate('LAN') . PHP_EOL;
+                $msg .= ' - ' . $this->Translate('IP') . ': ' . $val . PHP_EOL;
+
+                if ($this->GetData($jdata, 'EGW', $val)) {
+                    $msg .= ' - ' . $this->Translate('Gateway') . ': ' . $val . PHP_EOL;
+                }
+
+                if ($this->GetData($jdata, 'MAC2', $val)) {
+                    $msg .= ' - ' . $this->Translate('MAC') . ': ' . $val . PHP_EOL;
+                }
+
+                $msg .= PHP_EOL;
+            }
+
+            $ret = $this->GetData($jdata, 'SLE', $val);
+            if ($ret) {
+                $val = (float) $val;
+                if ($val > 0) {
+                    $msg .= $this->Translate('Self-learning phase active') . PHP_EOL;
+
+                    $msg .= ' - ' . $this->TranslateFormat('Remaining duration: {$dur}', ['{$dur}' => $this->seconds2duration($val)]) . PHP_EOL;
+
+                    if ($this->GetData($jdata, 'SLF', $val)) {
+                        $msg .= ' - ' . $this->TranslateFormat('Max. flow rate: {$flow} l/h', ['{$flow}' => $val]) . PHP_EOL;
+                    }
+
+                    if ($this->GetData($jdata, 'SLV', $val)) {
+                        $msg .= ' - ' . $this->TranslateFormat('Max. volume: {$vol} l', ['{$vol}' => $val]) . PHP_EOL;
+                    }
+
+                    if ($this->GetData($jdata, 'SLT', $val)) {
+                        $val = (float) $val;
+                        $msg .= ' - ' . $this->TranslateFormat('Max. duration: {$dur}', ['{$dur}' => $this->seconds2duration($val)]) . PHP_EOL;
+                    }
+                } else {
+                    $msg .= $this->Translate('Self-learning phase inactive') . PHP_EOL;
+                }
+            }
+
+            $msg .= PHP_EOL;
+            if ($this->GetData($jdata, 'NPS', $val)) {
+                $val = (float) $val;
+                if ($val > 0) {
+                    $msg .= $this->Translate('No withdrawal since') . ' ' . $this->seconds2duration($val) . PHP_EOL;
+                } else {
+                    $msg .= $this->Translate('Withdrawal active') . PHP_EOL;
+                }
             }
         }
 
         $this->PopupMessage($msg);
     }
 
+    private function GetData($jdata, $func, &$data)
+    {
+        $use_all = $this->ReadPropertyBoolean('use_all');
+        if ($use_all) {
+            $b = $this->ExtractData($jdata, $func, $val);
+        } elseif ($this->serverFailed) {
+            $this->SendDebug(__FUNCTION__, 'previous request failed => skip ' . $func, 0);
+            $b = false;
+        } else {
+            $b = $this->RetrieveData($func, $val);
+        }
+        if ($b) {
+            $data = $val;
+        }
+        return $b;
+    }
+
+    private function ExtractData($jdata, $func, &$data)
+    {
+        if (is_array($jdata) == false) {
+            return false;
+        }
+        $key = 'get' . $func;
+        if (isset($jdata[$key]) == false) {
+            $this->SendDebug(__FUNCTION__, 'missing value ' . $key, 0);
+            return false;
+        }
+
+        $data = $jdata[$key];
+        return true;
+    }
+
     private function UpdateStatus()
     {
+        $this->serverFailed = false;
+
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
             return;
         }
 
         $device_type = $this->ReadPropertyInteger('device_type');
+        $use_all = $this->ReadPropertyBoolean('use_all');
 
         $update_interval = '';
 
-        if ($this->Use4Ident('VLV')) {
-            $val = (int) $this->RetrieveData('VLV');
-            $this->SendDebug(__FUNCTION__, 'ValveState (VLV)=' . $val, 0);
-            $this->SetValue('ValveState', $val);
+        $jdata = false;
+        if ($use_all) {
+            if ($this->RetrieveData('all', $jdata) == false) {
+                $this->SendDebug(__FUNCTION__, 'bulk call failed => skip', 0);
+                $this->SetUpdateInterval();
+                return;
+            }
+            $this->SendDebug(__FUNCTION__, 'jdata=' . $this->MaskSecrets($jdata, [], self::$SECRET_FIELDS), 0);
+        }
 
-            if (in_array($val, [self::$VALVE_STATE_CLOSING, self::$VALVE_STATE_OPENING])) {
-                $update_interval = 5;
+        if ($this->Use4Ident('VLV')) {
+            if ($this->GetData($jdata, 'VLV', $val)) {
+                $i = (int) $val;
+                $this->SendDebug(__FUNCTION__, '... ValveState (VLV)=' . $i, 0);
+                $this->SetValue('ValveState', $i);
+                if (in_array($i, [self::$VALVE_STATE_CLOSING, self::$VALVE_STATE_OPENING])) {
+                    $update_interval = 5;
+                }
             }
         }
 
         if ($this->Use4Ident('AB')) {
-            $val = (bool) $this->RetrieveData('AB');
-            $b = $val == false;
-            $this->SendDebug(__FUNCTION__, '... ValveAction (AB)=' . $this->bool2str($b) . ' (' . $this->bool2str($val) . ')', 0);
-            $this->SetValue('ValveAction', $b);
+            if ($this->GetData($jdata, 'AB', $val)) {
+                $b = (bool) $val == false;
+                $this->SendDebug(__FUNCTION__, '... ValveAction (AB)=' . $this->bool2str($b), 0);
+                $this->SetValue('ValveAction', $b);
+            }
         }
 
         if ($this->Use4Ident('PRF')) {
-            $val = (int) $this->RetrieveData('PRF');
-            $this->SendDebug(__FUNCTION__, '... ActiveProfile (PRF)=' . $val, 0);
-            $this->SetValue('ActiveProfile', $val);
+            if ($this->GetData($jdata, 'PRF', $val)) {
+                $i = (int) $val;
+                $this->SendDebug(__FUNCTION__, '... ActiveProfile (PRF)=' . $i, 0);
+                $this->SetValue('ActiveProfile', $i);
+            }
         }
 
         if ($this->Use4Ident('DSV')) {
-            $val = (int) $this->RetrieveData('DSV');
-            $this->SendDebug(__FUNCTION__, '... MicroleakageTestState (DSV)=' . $val, 0);
-            $this->SetValue('MicroleakageTestState', $val);
+            if ($this->GetData($jdata, 'DSV', $val)) {
+                $i = (int) $val;
+                $this->SendDebug(__FUNCTION__, '... MicroleakageTestState (DSV)=' . $i, 0);
+                $this->SetValue('MicroleakageTestState', $i);
+            }
         }
 
         if ($this->Use4Ident('AVO')) {
-            $val = (int) $this->RetrieveData('AVO');
-            $f = round($val / 1000, 2);
-            $this->SendDebug(__FUNCTION__, '... CurrentWithdrawal (AVO)=' . $f . ' (' . $val . ')', 0);
-            $this->SetValue('CurrentWithdrawal', $f);
+            if ($this->GetData($jdata, 'AVO', $val)) {
+                $f = round((int) $val / 1000, 2);
+                $this->SendDebug(__FUNCTION__, '... CurrentWithdrawal (AVO)=' . $f . ' (' . $val . ')', 0);
+                $this->SetValue('CurrentWithdrawal', $f);
+            }
         }
 
         if ($this->Use4Ident('BAR')) {
-            $val = (int) $this->RetrieveData('BAR');
-            $f = round($val / 1000, 1);
-            $this->SendDebug(__FUNCTION__, '... InputPressure (BAR)=' . $f . ' (' . $val . ')', 0);
-            $this->SetValue('InputPressure', $f);
+            if ($this->GetData($jdata, 'BAR', $val)) {
+                $f = round((int) $val / 1000, 1);
+                $this->SendDebug(__FUNCTION__, '... InputPressure (BAR)=' . $f . ' (' . $val . ')', 0);
+                $this->SetValue('InputPressure', $f);
+            }
         }
 
         if ($this->Use4Ident('BUZ')) {
-            $val = (bool) $this->RetrieveData('BUZ');
-            $this->SendDebug(__FUNCTION__, '... Buzzer (BUZ)=' . $this->bool2str($val), 0);
-            $this->SetValue('Buzzer', $val);
+            if ($this->GetData($jdata, 'BUZ', $val)) {
+                $b = (bool) $val;
+                $this->SendDebug(__FUNCTION__, '... Buzzer (BUZ)=' . $this->bool2str($b), 0);
+                $this->SetValue('Buzzer', $b);
+            }
         }
 
         if ($this->Use4Ident('BAT')) {
-            switch ($device_type) {
-                case self::$DEVICE_TYPE_SAFETECH:
-                    $f = (float) $this->RetrieveData('BAT');
-                    break;
-                default:
-                    $val = (int) $this->RetrieveData('BAT');
-                    $f = round($val / 100, 2);
-                    break;
+            if ($this->GetData($jdata, 'BAT', $val)) {
+                switch ($device_type) {
+                    case self::$DEVICE_TYPE_SAFETECH:
+                        $f = (float) $val;
+                        break;
+                    default:
+                        $f = round((int) $val / 100, 2);
+                        break;
+                }
+                $this->SendDebug(__FUNCTION__, '... BatteryVoltage (BAT)=' . $f . ' (' . $val . ')', 0);
+                $this->SetValue('BatteryVoltage', $f);
             }
-            $this->SendDebug(__FUNCTION__, '... BatteryVoltage (BAT)=' . $f . ' (' . $val . ')', 0);
-            $this->SetValue('BatteryVoltage', $f);
         }
 
         if ($this->Use4Ident('CEL')) {
-            $val = (int) $this->RetrieveData('CEL');
-            $f = round($val / 10, 1);
-            $this->SendDebug(__FUNCTION__, '... Temperature (CEL)=' . $f . ' (' . $val . ')', 0);
-            $this->SetValue('Temperature', $f);
+            if ($this->GetData($jdata, 'CEL', $val)) {
+                $f = round((int) $val / 10, 1);
+                $this->SendDebug(__FUNCTION__, '... Temperature (CEL)=' . $f . ' (' . $val . ')', 0);
+                $this->SetValue('Temperature', $f);
+            }
         }
 
         if ($this->Use4Ident('CND')) {
-            $val = (int) $this->RetrieveData('CND');
-            $this->SendDebug(__FUNCTION__, '... Conductivity (CND)=' . $val, 0);
-            $this->SetValue('Conductivity', $val);
+            if ($this->GetData($jdata, 'CND', $val)) {
+                $i = (int) $val;
+                $this->SendDebug(__FUNCTION__, '... Conductivity (CND)=' . $i, 0);
+                $this->SetValue('Conductivity', $i);
+            }
         }
 
         if ($this->Use4Ident('FLO')) {
-            $val = (int) $this->RetrieveData('FLO');
-            $this->SendDebug(__FUNCTION__, '... CurrentFlow (FLO)=' . $val, 0);
-            $this->SetValue('CurrentFlow', $val);
+            if ($this->GetData($jdata, 'FLO', $val)) {
+                $i = (int) $val;
+                $this->SendDebug(__FUNCTION__, '... CurrentFlow (FLO)=' . $i, 0);
+                $this->SetValue('CurrentFlow', $i);
+            }
         }
 
         if ($this->Use4Ident('LTV')) {
-            $val = (float) $this->RetrieveData('LTV');
-            $this->SendDebug(__FUNCTION__, '... LastWithdrawal (LTV)=' . $val, 0);
-            $this->SetValue('LastWithdrawal', $val);
+            if ($this->GetData($jdata, 'LTV', $val)) {
+                $f = (float) $val;
+                $this->SendDebug(__FUNCTION__, '... LastWithdrawal (LTV)=' . $f, 0);
+                $this->SetValue('LastWithdrawal', $f);
+            }
         }
 
         if ($this->Use4Ident('VOL')) {
-            switch ($device_type) {
-                case self::$DEVICE_TYPE_SAFETECH:
-                    // {"getVOL":"Vol[L]89555"}
-                    $val = $this->RetrieveData('VOL');
-                    if (is_string($val) && preg_match('/\[L\](\d+)/', $val, $matches)) {
-                        $val = (float) $matches[1];
-                    } else {
-                        $val = (float) $val;
-                    }
-                    break;
-                default:
-                    $val = (float) $this->RetrieveData('VOL');
-                    break;
+            if ($this->GetData($jdata, 'VOL', $val)) {
+                switch ($device_type) {
+                    case self::$DEVICE_TYPE_SAFETECH:
+                        // {"getVOL":"Vol[L]89555"}
+                        if (is_string($val) && preg_match('/\[L\](\d+)/', $val, $matches)) {
+                            $f = (float) $matches[1];
+                        } else {
+                            $f = (float) $val;
+                        }
+                        break;
+                    default:
+                        $f = (float) $val;
+                        break;
+                }
+                $this->SendDebug(__FUNCTION__, '... CumulativeWithdrawal (VOL)=' . $f, 0);
+                $this->SetValue('CumulativeWithdrawal', $f);
             }
-            $this->SendDebug(__FUNCTION__, '... CumulativeWithdrawal (VOL)=' . $val, 0);
-            $this->SetValue('CumulativeWithdrawal', $val);
         }
 
         if ($this->Use4Ident('ALA')) {
-            $val = $this->RetrieveData('ALA');
-            $i = hexdec('0x' . $val);
-            $this->SendDebug(__FUNCTION__, '... CurrentAlarm (ALA)=' . $i . ' (' . $val . ')', 0);
-            $this->SetValue('CurrentAlarm', $i);
+            if ($this->GetData($jdata, 'ALA', $val)) {
+                $i = hexdec('0x' . $val);
+                $this->SendDebug(__FUNCTION__, '... CurrentAlarm (ALA)=' . $i . ' (' . $val . ')', 0);
+                $this->SetValue('CurrentAlarm', $i);
+            }
         }
 
         if ($this->Use4Ident('WRN')) {
-            $val = $this->RetrieveData('WRN');
-            $i = hexdec('0x' . $val);
-            $this->SendDebug(__FUNCTION__, '... CurrentWarning (WRN)=' . $i . ' (' . $val . ')', 0);
-            $this->SetValue('CurrentWarning', $i);
+            if ($this->GetData($jdata, 'WRN', $val)) {
+                $i = hexdec('0x' . $val);
+                $this->SendDebug(__FUNCTION__, '... CurrentWarning (WRN)=' . $i . ' (' . $val . ')', 0);
+                $this->SetValue('CurrentWarning', $i);
+            }
         }
 
         if ($this->Use4Ident('NOT')) {
-            $val = $this->RetrieveData('NOT');
-            $i = hexdec('0x' . $val);
-            $this->SendDebug(__FUNCTION__, '... CurrentNotification (NOT)=' . $i . ' (' . $val . ')', 0);
-            $this->SetValue('CurrentNotification', $i);
+            if ($this->GetData($jdata, 'NOT', $val)) {
+                $i = hexdec('0x' . $val);
+                $this->SendDebug(__FUNCTION__, '... CurrentNotification (NOT)=' . $i . ' (' . $val . ')', 0);
+                $this->SetValue('CurrentNotification', $i);
+            }
         }
 
         if ($update_interval > 0) {
@@ -686,7 +797,7 @@ class SyrConnect extends IPSModule
                 break;
             case 'CurrentNotification': // aktuelle Nachricht quittieren
                 if ($this->Enable4Ident('NOT')) {
-                    $r = $this->ClearCurrentNotіfication();
+                    $r = $this->ClearCurrentNotification();
                     $this->SendDebug(__FUNCTION__, $ident . '=' . $value . ' => ret=' . $this->bool2str($r), 0);
                     if ($r) {
                         $this->SetUpdateInterval(1);
@@ -810,17 +921,17 @@ class SyrConnect extends IPSModule
         case 'WFK':		// WLAN Key
      */
 
-    private function RetrieveData($func)
+    private function RetrieveData($func, &$data)
     {
         $host = $this->ReadPropertyString('host');
         $port = $this->ReadPropertyInteger('port');
         $device_type = $this->ReadPropertyInteger('device_type');
 
         switch ($device_type) {
-            case self::$DEVICE_TYPE_TRIODFR_LS:
             case self::$DEVICE_TYPE_SAFETECH:
                 $device_key = 'safe-tec';
                 break;
+            case self::$DEVICE_TYPE_TRIODFR_LS:
             case self::$DEVICE_TYPE_SAFETECH_PLUS:
                 $device_key = 'trio';
                 break;
@@ -834,8 +945,14 @@ class SyrConnect extends IPSModule
         }
 
         $url = 'http://' . $host . ':' . $port . '/' . $device_key . '/get/' . strtolower($func);
-        $body = $this->do_HttpRequest($url);
+
+        $body = $this->do_HttpRequest($url, $httpcode);
         if ($body == false) {
+            // undokumentierter Sammelabruf: ein unbekanntes Kommando beantwortet das Gerät mit "404 Not Found",
+            // z. B. wenn der Aufruf aus der Firmware entfernt wurde
+            if ($func == 'all' && $httpcode == 404) {
+                $this->SetNoBulkCall('got http-code 404');
+            }
             return false;
         }
 
@@ -845,16 +962,36 @@ class SyrConnect extends IPSModule
             return false;
         }
 
-        $key = 'get' . $func;
-        if (isset($jbody[$key]) == false) {
-            $this->SendDebug(__FUNCTION__, 'missing value, jbody=' . print_r($jbody, true), 0);
-            return false;
+        if ($func == 'all') {
+            // zur Sicherheit: die Antwort muss die einzelnen "get…"-Werte enthalten ("NSC" = Fehlerkennung laut API)
+            $n_vals = 0;
+            foreach ($jbody as $key => $val) {
+                if (preg_match('/^get[A-Z0-9]+$/', (string) $key) === 1 && $val !== 'NSC') {
+                    $n_vals++;
+                }
+            }
+            if ($n_vals < 2) {
+                $this->SetNoBulkCall('got ' . $n_vals . ' values, jbody=' . $this->MaskSecrets($jbody, [], self::$SECRET_FIELDS));
+                return false;
+            }
+            $data = $jbody;
+        } else {
+            $key = 'get' . $func;
+            if (isset($jbody[$key]) == false) {
+                $this->SendDebug(__FUNCTION__, 'missing value, jbody=' . print_r($jbody, true), 0);
+                return false;
+            }
+            $data = $jbody[$key];
         }
+        return true;
+    }
 
-        $ret = $jbody[$key];
-
-        // $this->SendDebug(__FUNCTION__, 'func=' . $func . ', value=' . $ret, 0);
-        return $ret;
+    private function SetNoBulkCall($reason)
+    {
+        $this->SendDebug(__FUNCTION__, 'bulk call "all" not supported (' . $reason . ')', 0);
+        // nur einmal melden: danach ist der Status ungültig und es wird bis zur Änderung der Konfiguration nicht mehr abgerufen
+        $this->LogMessage('bulk call "all" is not supported by the device (firmware?), please disable the option', KL_WARNING);
+        $this->MaintainStatus(self::$IS_NOBULKCALL);
     }
 
     private function TransmitData($func, $val)
@@ -864,10 +1001,10 @@ class SyrConnect extends IPSModule
         $device_type = $this->ReadPropertyInteger('device_type');
 
         switch ($device_type) {
-            case self::$DEVICE_TYPE_TRIODFR_LS:
             case self::$DEVICE_TYPE_SAFETECH:
                 $device_key = 'safe-tec';
                 break;
+            case self::$DEVICE_TYPE_TRIODFR_LS:
             case self::$DEVICE_TYPE_SAFETECH_PLUS:
                 $device_key = 'trio';
                 break;
@@ -905,7 +1042,7 @@ class SyrConnect extends IPSModule
         return $ret == 'OK';
     }
 
-    private function do_HttpRequest($url)
+    private function do_HttpRequest($url, &$httpcode = null)
     {
         $this->SendDebug(__FUNCTION__, 'http-get: url=' . $url, 0);
 
@@ -920,27 +1057,37 @@ class SyrConnect extends IPSModule
             CURLOPT_URL            => $url,
             CURLOPT_HEADER         => true,
             CURLINFO_HEADER_OUT    => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_TIMEOUT        => 30,
             CURLOPT_RETURNTRANSFER => true,
         ];
 
-        $ch = curl_init();
-        curl_setopt_array($ch, $curl_opts);
-        $response = curl_exec($ch);
-        $cerrno = curl_errno($ch);
-        $cerror = $cerrno ? curl_error($ch) : '';
-        $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $curl_info = curl_getinfo($ch);
-        if (IPS_GetKernelVersion() < 8.5) {
-            curl_close($ch);
-        }
+        // nur bei "Verbindung nicht möglich" (Geräte-Service nicht erreichbar) bis zu 2 mal wiederholen, nicht bei Timeout
+        $max_retries = 2;
+        $retries = 0;
+        do {
+            $ch = curl_init();
+            curl_setopt_array($ch, $curl_opts);
+            $response = curl_exec($ch);
+            $cerrno = curl_errno($ch);
+            $cerror = $cerrno ? curl_error($ch) : '';
+            $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curl_info = curl_getinfo($ch);
+            if (IPS_GetKernelVersion() < 8.5) {
+                curl_close($ch);
+            }
+            $retry = $cerrno == 7 /* CURLE_COULDNT_CONNECT */ && $retries < $max_retries;
+            if ($retry) {
+                $retries++;
+                $this->SendDebug(__FUNCTION__, ' => got curl-errno ' . $cerrno . ' (' . $cerror . '), retry ' . $retries . '/' . $max_retries, 0);
+                IPS_Sleep(500);
+            }
+        } while ($retry);
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);
-        $this->SendDebug(__FUNCTION__, ' => response=' . $response, 0);
+        $this->SendDebug(__FUNCTION__, ' => response=' . $this->MaskSecrets($response, [], self::$SECRET_FIELDS), 0);
 
-        $statuscode = 0;
-        $err = '';
         $statuscode = 0;
         $err = '';
 
@@ -968,6 +1115,9 @@ class SyrConnect extends IPSModule
         IPS_SemaphoreLeave($this->SemaphoreID);
 
         if ($statuscode) {
+            if ($statuscode == self::$IS_SERVERERROR) {
+                $this->serverFailed = true;
+            }
             $this->SendDebug(__FUNCTION__, '    statuscode=' . $statuscode . ', err=' . $err, 0);
             $this->MaintainStatus($statuscode);
             return false;
