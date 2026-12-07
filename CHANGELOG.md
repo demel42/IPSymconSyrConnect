@@ -1,5 +1,10 @@
 # Versions-Historie
 
+- 1.3.1 @ 07.12.2026 12:37
+  - Fix: Einheit im Variablenprofil „SyrConnect.Temperature“ hatte das Ordinalzeichen „º“ statt des Gradzeichens „°“; bestehende Instanzen werden mit "Update abschließen" umgestellt
+  - interne Änderungen
+    - GitHub-Action (Style-Check) entfernt
+
 - 1.3 @ 02.12.2026 13:40
   - Neu: optional Verwendung des (undokumentierten) Sammelabrufs ("all") anstelle vieler einzelner Abrufe
     - wird der Sammelabruf vom Gerät nicht (mehr) unterstützt, geht die Instanz in den Status "Instanz ist inaktiv (Sammelabruf nicht unterstützt)" (mit Meldung im Log); dann die Option abschalten

@@ -125,11 +125,22 @@ class SyrConnect extends IPSModule
     {
         $r = [];
 
+        if ($this->version2num($oldInfo) < $this->version2num('1.3.1')) {
+            $r[] = $this->Translate('Display error in variableprofile \'SyrConnect.Temperature\'');
+        }
+
         return $r;
     }
 
     private function CompleteModuleUpdate(array $oldInfo, array $newInfo)
     {
+        if ($this->version2num($oldInfo) < $this->version2num('1.3.1')) {
+            // Einheit "ºC" (Ordinalzeichen) => "°C" (Gradzeichen)
+            if (IPS_VariableProfileExists('SyrConnect.Temperature')) {
+                IPS_SetVariableProfileText('SyrConnect.Temperature', '', ' °C');
+            }
+        }
+
         return '';
     }
 

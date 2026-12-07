@@ -99,7 +99,7 @@ trait SyrConnectLocalLib
         $this->CreateVarProfile('SyrConnect.Volume', VARIABLETYPE_FLOAT, ' l', 0, 0, 0, 1, 'Gauge', [], $reInstall);
         $this->CreateVarProfile('SyrConnect.Pressure', VARIABLETYPE_FLOAT, ' bar', 0, 0, 0, 1, 'Gauge', [], $reInstall);
         $this->CreateVarProfile('SyrConnect.Voltage', VARIABLETYPE_FLOAT, ' V', 0, 0, 0, 2, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('SyrConnect.Temperature', VARIABLETYPE_FLOAT, ' ºC', 0, 0, 0, 1, 'Gauge', [], $reInstall);
+        $this->CreateVarProfile('SyrConnect.Temperature', VARIABLETYPE_FLOAT, ' °C', 0, 0, 0, 1, 'Gauge', [], $reInstall);
 
         $associations = [
             ['Wert' => 0, 'Name' => '-', 'Farbe' => -1],

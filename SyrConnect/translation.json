@@ -3,6 +3,9 @@
 		"de": {
 			"Syr Connect": "Syr Connect",
 
+			"__function__": "CheckModuleUpdate",
+			"Display error in variableprofile 'SyrConnect.Temperature'": "Darstellungsfehler im Variablenprofil 'SyrConnect.Temperature'",
+
 			"__function__": "CheckConfiguration",
 			"Hostname must be specified": "Host muss angegeben sein",
 			"Device type must be specified": "Gerätetyp muss angegeben sein",
