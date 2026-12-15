@@ -1,5 +1,15 @@
 # Versions-Historie
 
+- 1.4 @ 15.12.2026 15:41
+  - Neu: Darstellungen statt Variablenprofilen (Einstellung „Darstellungen statt Variablenprofilen verwenden“, ab Symcon 9.0; Voreinstellung bei neu angelegten Instanzen: Darstellungen); dann werden keine Variablenprofile angelegt, auch nicht das Profil der Instanz (Profile)
+  - Neu: bei Darstellungen im Experten-Bereich „Nicht mehr benutzte Variablenprofile löschen“ (mit Rückfrage) statt „Variablenprofile erneut einrichten“
+  - interne Änderungen
+    - Variablenprofile als Definition (`ModuleVarProfile()`, `ModuleVarProfileNames()`), Anlegen in `ApplyChanges()` statt `Create()`
+  - update submodule CommonStubs
+    - Darstellungen statt Variablenprofilen (`CommonMaintainVariable()`, Zuordnung der Standardprofile, Farben als Hintergrund u. a.)
+    - Schaltfläche „Variablenprofile erneut einrichten“ bzw. „nicht mehr benutzte löschen“ (`DeleteVarProfiles()`)
+    - `ApiCallCollect()`: wechselnde Zahlen im Fehlertext von curl vereinheitlicht
+
 - 1.3.1 @ 07.12.2026 12:37
   - Fix: Einheit im Variablenprofil „SyrConnect.Temperature“ hatte das Ordinalzeichen „º“ statt des Gradzeichens „°“; bestehende Instanzen werden mit "Update abschließen" umgestellt
   - interne Änderungen

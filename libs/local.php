@@ -62,135 +62,438 @@ trait SyrConnectLocalLib
     public static $MICROLEAKAGE_TEST_ABORTED = 2;
     public static $MICROLEAKAGE_TEST_SKIPPED = 3;
 
+    private function ModuleVarProfile(string $ident)
+    {
+        switch ($ident) {
+            case 'SyrConnect.ValveAction':
+                $associations = [
+                    ['Wert' => false, 'Name' => $this->Translate('open'), 'Farbe' => -1],
+                    ['Wert' => true, 'Name' => $this->Translate('close'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_BOOLEAN,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'SyrConnect.Buzzer':
+                $associations = [
+                    ['Wert' => false, 'Name' => $this->Translate('off'), 'Farbe' => -1],
+                    ['Wert' => true, 'Name' => $this->Translate('on'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_BOOLEAN,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'SyrConnect.ValveState':
+                $associations = [
+                    ['Wert' => self::$VALVE_STATE_CLOSED, 'Name' => $this->Translate('closed'), 'Farbe' => -1],
+                    ['Wert' => self::$VALVE_STATE_CLOSING, 'Name' => $this->Translate('closing'), 'Farbe' => -1],
+                    ['Wert' => self::$VALVE_STATE_OPEN, 'Name' => $this->Translate('opened'), 'Farbe' => -1],
+                    ['Wert' => self::$VALVE_STATE_OPENING, 'Name' => $this->Translate('opening'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'SyrConnect.MicroleakageTestState':
+                $associations = [
+                    ['Wert' => self::$MICROLEAKAGE_TEST_INACTIVE, 'Name' => $this->Translate('not active'), 'Farbe' => -1],
+                    ['Wert' => self::$MICROLEAKAGE_TEST_ACTIVE, 'Name' => $this->Translate('active'), 'Farbe' => -1],
+                    ['Wert' => self::$MICROLEAKAGE_TEST_ABORTED, 'Name' => $this->Translate('aborted'), 'Farbe' => -1],
+                    ['Wert' => self::$MICROLEAKAGE_TEST_SKIPPED, 'Name' => $this->Translate('skipped'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'SyrConnect.Volume':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' l',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'SyrConnect.Pressure':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' bar',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'SyrConnect.Voltage':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' V',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 2,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'SyrConnect.Temperature':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' °C',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'SyrConnect.Volumeleakage':
+                $associations = [
+                    ['Wert' => 0, 'Name' => '-', 'Farbe' => -1],
+                    ['Wert' => 1, 'Name' => '%d l', 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'SyrConnect.Flowleakage':
+                $associations = [
+                    ['Wert' => 0, 'Name' => '-', 'Farbe' => -1],
+                    ['Wert' => 1, 'Name' => '%d l/h', 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'SyrConnect.Timeleakage':
+                $associations = [
+                    ['Wert' => 0, 'Name' => '-', 'Farbe' => -1],
+                    ['Wert' => 1, 'Name' => '%d m', 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'SyrConnect.Utilization':
+                $associations = [
+                    ['Wert' => 0, 'Name' => '-', 'Farbe' => -1],
+                    ['Wert' => 1, 'Name' => '%d %%', 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 100,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'SyrConnect.Flow':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' l/h',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'SyrConnect.Conductivity':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' µS/cm',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'SyrConnect.Seconds':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' s',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'SyrConnect.Minutes':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' m',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'SyrConnect.Hardness':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' °dH',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'SyrConnect.Alarm':
+                $associations = [
+                    ['Wert' => 0xA1, 'Name' => $this->Translate('End switch'), 'Farbe' => -1],
+                    ['Wert' => 0xA2, 'Name' => $this->Translate('Motor current'), 'Farbe' => -1],
+                    ['Wert' => 0xA3, 'Name' => $this->Translate('Volume leakage'), 'Farbe' => -1],
+                    ['Wert' => 0xA4, 'Name' => $this->Translate('Time leakage'), 'Farbe' => -1],
+                    ['Wert' => 0xA5, 'Name' => $this->Translate('Flow leakage'), 'Farbe' => -1],
+                    ['Wert' => 0xA6, 'Name' => $this->Translate('Suspected micro leakage'), 'Farbe' => -1],
+                    ['Wert' => 0xA7, 'Name' => $this->Translate('Floor sensor leakage'), 'Farbe' => -1],
+                    ['Wert' => 0xA8, 'Name' => $this->Translate('Flow sensor malfunction'), 'Farbe' => -1],
+                    ['Wert' => 0xA9, 'Name' => $this->Translate('Pressure sensor malfunction'), 'Farbe' => -1],
+                    ['Wert' => 0xAA, 'Name' => $this->Translate('Temperature sensor malfunction'), 'Farbe' => -1],
+                    ['Wert' => 0xAB, 'Name' => $this->Translate('Conductivity sensor malfunction'), 'Farbe' => -1],
+                    ['Wert' => 0xAC, 'Name' => $this->Translate('Conductivity sensor malfunction'), 'Farbe' => -1],
+                    ['Wert' => 0xAD, 'Name' => $this->Translate('Increased water hardness'), 'Farbe' => -1],
+                    ['Wert' => 0x0D, 'Name' => $this->Translate('Salt supply empty'), 'Farbe' => -1],
+                    ['Wert' => 0x0E, 'Name' => $this->Translate('Valve position'), 'Farbe' => -1],
+                    ['Wert' => 0xFF, 'Name' => '-', 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 1,
+                    'max'          => 8,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'SyrConnect.Alarm_SAFETECH':
+                $associations = [
+                    ['Wert' => 0xA1, 'Name' => $this->Translate('End switch'), 'Farbe' => -1],
+                    ['Wert' => 0xA2, 'Name' => $this->Translate('No network'), 'Farbe' => -1],
+                    ['Wert' => 0xA3, 'Name' => $this->Translate('Volume leakage'), 'Farbe' => -1],
+                    ['Wert' => 0xA4, 'Name' => $this->Translate('Time leakage'), 'Farbe' => -1],
+                    ['Wert' => 0xA5, 'Name' => $this->Translate('Flow leakage'), 'Farbe' => -1],
+                    ['Wert' => 0xA6, 'Name' => $this->Translate('Suspected micro leakage'), 'Farbe' => -1],
+                    ['Wert' => 0xA7, 'Name' => $this->Translate('Floor sensor leakage'), 'Farbe' => -1],
+                    ['Wert' => 0xA8, 'Name' => $this->Translate('Turbine blocked'), 'Farbe' => -1],
+                    ['Wert' => 0xA9, 'Name' => $this->Translate('Pressure sensor malfunction'), 'Farbe' => -1],
+                    ['Wert' => 0xAA, 'Name' => $this->Translate('Temperature sensor malfunction'), 'Farbe' => -1],
+                    ['Wert' => 0xAB, 'Name' => $this->Translate('Conductivity sensor malfunction'), 'Farbe' => -1],
+                    ['Wert' => 0xAC, 'Name' => $this->Translate('Conductivity too high'), 'Farbe' => -1],
+                    ['Wert' => 0xAD, 'Name' => $this->Translate('Low battery'), 'Farbe' => -1],
+                    ['Wert' => 0xAE, 'Name' => $this->Translate('Leakage warning'), 'Farbe' => -1],
+                    ['Wert' => 0xAF, 'Name' => $this->Translate('Power interruption'), 'Farbe' => -1],
+                    ['Wert' => 0xFF, 'Name' => '-', 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 1,
+                    'max'          => 8,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'SyrConnect.Warning':
+                $associations = [
+                    ['Wert' => 0x01, 'Name' => $this->Translate('Power interruption'), 'Farbe' => -1],
+                    ['Wert' => 0x07, 'Name' => $this->Translate('Leakage warning'), 'Farbe' => -1],
+                    ['Wert' => 0x08, 'Name' => $this->Translate('Low battery'), 'Farbe' => -1],
+                    ['Wert' => 0x02, 'Name' => $this->Translate('Salt supply'), 'Farbe' => -1],
+                    ['Wert' => 0x09, 'Name' => $this->Translate('Initial filling'), 'Farbe' => -1],
+                    ['Wert' => 0x10, 'Name' => $this->Translate('Volume leakage'), 'Farbe' => -1],
+                    ['Wert' => 0x11, 'Name' => $this->Translate('Time leakage'), 'Farbe' => -1],
+                    ['Wert' => 0xFF, 'Name' => '-', 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 1,
+                    'max'          => 8,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'SyrConnect.Notification':
+                $associations = [
+                    ['Wert' => 0x01, 'Name' => $this->Translate('Update available'), 'Farbe' => -1],
+                    ['Wert' => 0x04, 'Name' => $this->Translate('Update installed'), 'Farbe' => -1],
+                    ['Wert' => 0x02, 'Name' => $this->Translate('Half-yearly maintenance'), 'Farbe' => -1],
+                    ['Wert' => 0x03, 'Name' => $this->Translate('Annual maintenance'), 'Farbe' => -1],
+                    ['Wert' => 0xFF, 'Name' => '-', 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 1,
+                    'max'          => 8,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'SyrConnect.Profiles':
+                // Vorlage für das Profil der Instanz (SyrConnect.Profiles_<InstanzID>)
+                $associations = [
+                    ['Wert' => 1, 'Name' => $this->Translate('Present'), 'Farbe' => -1],
+                    ['Wert' => 2, 'Name' => $this->Translate('Absent'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 1,
+                    'max'          => 8,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            default:
+                $def = false;
+                break;
+        }
+        return $def;
+    }
+
+    private function ModuleVarProfileNames()
+    {
+        return [
+            'SyrConnect.ValveAction',
+            'SyrConnect.Buzzer',
+            'SyrConnect.ValveState',
+            'SyrConnect.MicroleakageTestState',
+            'SyrConnect.Volume',
+            'SyrConnect.Pressure',
+            'SyrConnect.Voltage',
+            'SyrConnect.Temperature',
+            'SyrConnect.Volumeleakage',
+            'SyrConnect.Flowleakage',
+            'SyrConnect.Timeleakage',
+            'SyrConnect.Utilization',
+            'SyrConnect.Flow',
+            'SyrConnect.Conductivity',
+            'SyrConnect.Seconds',
+            'SyrConnect.Minutes',
+            'SyrConnect.Hardness',
+            'SyrConnect.Alarm',
+            'SyrConnect.Alarm_SAFETECH',
+            'SyrConnect.Warning',
+            'SyrConnect.Notification',
+        ];
+    }
+
     private function InstallVarProfiles(bool $reInstall = false)
     {
         if ($reInstall) {
             $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
         }
 
-        $associations = [
-            ['Wert' => false, 'Name' => $this->Translate('open'), 'Farbe' => -1],
-            ['Wert' => true, 'Name' => $this->Translate('close'), 'Farbe' => -1],
+        $idents = $this->ModuleVarProfileNames();
+        foreach ($idents as $ident) {
+            $def = $this->ModuleVarProfile($ident);
+            $this->CreateVarProfile($ident, $def['varType'], $def['suffix'], $def['min'], $def['max'], $def['stepSize'], $def['digits'], $def['icon'], $def['associations'], $reInstall);
+        }
+    }
+
+    private function InstanceVarProfileNames()
+    {
+        return [
+            $this->VarProf_Profiles,
         ];
-        $this->CreateVarProfile('SyrConnect.ValveAction', VARIABLETYPE_BOOLEAN, '', 0, 0, 0, 0, '', $associations, $reInstall);
+    }
 
-        $associations = [
-            ['Wert' => false, 'Name' => $this->Translate('off'), 'Farbe' => -1],
-            ['Wert' => true, 'Name' => $this->Translate('on'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('SyrConnect.Buzzer', VARIABLETYPE_BOOLEAN, '', 0, 0, 0, 0, '', $associations, $reInstall);
+    private function InstallInstanceVarProfiles()
+    {
+        $def = $this->ModuleVarProfile('SyrConnect.Profiles');
+        $this->CreateVarProfile($this->VarProf_Profiles, $def['varType'], $def['suffix'], $def['min'], $def['max'], $def['stepSize'], $def['digits'], $def['icon'], $def['associations'], false);
+    }
 
-        $associations = [
-            ['Wert' => self::$VALVE_STATE_CLOSED, 'Name' => $this->Translate('closed'), 'Farbe' => -1],
-            ['Wert' => self::$VALVE_STATE_CLOSING, 'Name' => $this->Translate('closing'), 'Farbe' => -1],
-            ['Wert' => self::$VALVE_STATE_OPEN, 'Name' => $this->Translate('opened'), 'Farbe' => -1],
-            ['Wert' => self::$VALVE_STATE_OPENING, 'Name' => $this->Translate('opening'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('SyrConnect.ValveState', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$MICROLEAKAGE_TEST_INACTIVE, 'Name' => $this->Translate('not active'), 'Farbe' => -1],
-            ['Wert' => self::$MICROLEAKAGE_TEST_ACTIVE, 'Name' => $this->Translate('active'), 'Farbe' => -1],
-            ['Wert' => self::$MICROLEAKAGE_TEST_ABORTED, 'Name' => $this->Translate('aborted'), 'Farbe' => -1],
-            ['Wert' => self::$MICROLEAKAGE_TEST_SKIPPED, 'Name' => $this->Translate('skipped'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('SyrConnect.MicroleakageTestState', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $this->CreateVarProfile('SyrConnect.Volume', VARIABLETYPE_FLOAT, ' l', 0, 0, 0, 1, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('SyrConnect.Pressure', VARIABLETYPE_FLOAT, ' bar', 0, 0, 0, 1, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('SyrConnect.Voltage', VARIABLETYPE_FLOAT, ' V', 0, 0, 0, 2, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('SyrConnect.Temperature', VARIABLETYPE_FLOAT, ' °C', 0, 0, 0, 1, 'Gauge', [], $reInstall);
-
-        $associations = [
-            ['Wert' => 0, 'Name' => '-', 'Farbe' => -1],
-            ['Wert' => 1, 'Name' => '%d l', 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('SyrConnect.Volumeleakage', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, 'Gauge', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => 0, 'Name' => '-', 'Farbe' => -1],
-            ['Wert' => 1, 'Name' => '%d l/h', 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('SyrConnect.Flowleakage', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, 'Gauge', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => 0, 'Name' => '-', 'Farbe' => -1],
-            ['Wert' => 1, 'Name' => '%d m', 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('SyrConnect.Timeleakage', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, 'Gauge', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => 0, 'Name' => '-', 'Farbe' => -1],
-            ['Wert' => 1, 'Name' => '%d %%', 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('SyrConnect.Utilization', VARIABLETYPE_INTEGER, '', 0, 100, 0, 0, '', $associations, $reInstall);
-
-        $this->CreateVarProfile('SyrConnect.Flow', VARIABLETYPE_INTEGER, ' l/h', 0, 0, 0, 0, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('SyrConnect.Conductivity', VARIABLETYPE_INTEGER, ' µS/cm', 0, 0, 0, 0, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('SyrConnect.Seconds', VARIABLETYPE_INTEGER, ' s', 0, 0, 0, 0, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('SyrConnect.Minutes', VARIABLETYPE_INTEGER, ' m', 0, 0, 0, 0, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('SyrConnect.Hardness', VARIABLETYPE_INTEGER, ' °dH', 0, 0, 0, 0, 'Gauge', [], $reInstall);
-
-        $associations = [
-            ['Wert' => 0xA1, 'Name' => $this->Translate('End switch'), 'Farbe' => -1],
-            ['Wert' => 0xA2, 'Name' => $this->Translate('Motor current'), 'Farbe' => -1],
-            ['Wert' => 0xA3, 'Name' => $this->Translate('Volume leakage'), 'Farbe' => -1],
-            ['Wert' => 0xA4, 'Name' => $this->Translate('Time leakage'), 'Farbe' => -1],
-            ['Wert' => 0xA5, 'Name' => $this->Translate('Flow leakage'), 'Farbe' => -1],
-            ['Wert' => 0xA6, 'Name' => $this->Translate('Suspected micro leakage'), 'Farbe' => -1],
-            ['Wert' => 0xA7, 'Name' => $this->Translate('Floor sensor leakage'), 'Farbe' => -1],
-            ['Wert' => 0xA8, 'Name' => $this->Translate('Flow sensor malfunction'), 'Farbe' => -1],
-            ['Wert' => 0xA9, 'Name' => $this->Translate('Pressure sensor malfunction'), 'Farbe' => -1],
-            ['Wert' => 0xAA, 'Name' => $this->Translate('Temperature sensor malfunction'), 'Farbe' => -1],
-            ['Wert' => 0xAB, 'Name' => $this->Translate('Conductivity sensor malfunction'), 'Farbe' => -1],
-            ['Wert' => 0xAC, 'Name' => $this->Translate('Conductivity sensor malfunction'), 'Farbe' => -1],
-            ['Wert' => 0xAD, 'Name' => $this->Translate('Increased water hardness'), 'Farbe' => -1],
-            ['Wert' => 0x0D, 'Name' => $this->Translate('Salt supply empty'), 'Farbe' => -1],
-            ['Wert' => 0x0E, 'Name' => $this->Translate('Valve position'), 'Farbe' => -1],
-            ['Wert' => 0xFF, 'Name' => '-', 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('SyrConnect.Alarm', VARIABLETYPE_INTEGER, '', 1, 8, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => 0xA1, 'Name' => $this->Translate('End switch'), 'Farbe' => -1],
-            ['Wert' => 0xA2, 'Name' => $this->Translate('No network'), 'Farbe' => -1],
-            ['Wert' => 0xA3, 'Name' => $this->Translate('Volume leakage'), 'Farbe' => -1],
-            ['Wert' => 0xA4, 'Name' => $this->Translate('Time leakage'), 'Farbe' => -1],
-            ['Wert' => 0xA5, 'Name' => $this->Translate('Flow leakage'), 'Farbe' => -1],
-            ['Wert' => 0xA6, 'Name' => $this->Translate('Suspected micro leakage'), 'Farbe' => -1],
-            ['Wert' => 0xA7, 'Name' => $this->Translate('Floor sensor leakage'), 'Farbe' => -1],
-            ['Wert' => 0xA8, 'Name' => $this->Translate('Turbine blocked'), 'Farbe' => -1],
-            ['Wert' => 0xA9, 'Name' => $this->Translate('Pressure sensor malfunction'), 'Farbe' => -1],
-            ['Wert' => 0xAA, 'Name' => $this->Translate('Temperature sensor malfunction'), 'Farbe' => -1],
-            ['Wert' => 0xAB, 'Name' => $this->Translate('Conductivity sensor malfunction'), 'Farbe' => -1],
-            ['Wert' => 0xAC, 'Name' => $this->Translate('Conductivity too high'), 'Farbe' => -1],
-            ['Wert' => 0xAD, 'Name' => $this->Translate('Low battery'), 'Farbe' => -1],
-            ['Wert' => 0xAE, 'Name' => $this->Translate('Leakage warning'), 'Farbe' => -1],
-            ['Wert' => 0xAF, 'Name' => $this->Translate('Power interruption'), 'Farbe' => -1],
-            ['Wert' => 0xFF, 'Name' => '-', 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('SyrConnect.Alarm_SAFETECH', VARIABLETYPE_INTEGER, '', 1, 8, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => 0x01, 'Name' => $this->Translate('Power interruption'), 'Farbe' => -1],
-            ['Wert' => 0x07, 'Name' => $this->Translate('Leakage warning'), 'Farbe' => -1],
-            ['Wert' => 0x08, 'Name' => $this->Translate('Low battery'), 'Farbe' => -1],
-            ['Wert' => 0x02, 'Name' => $this->Translate('Salt supply'), 'Farbe' => -1],
-            ['Wert' => 0x09, 'Name' => $this->Translate('Initial filling'), 'Farbe' => -1],
-            ['Wert' => 0x10, 'Name' => $this->Translate('Volume leakage'), 'Farbe' => -1],
-            ['Wert' => 0x11, 'Name' => $this->Translate('Time leakage'), 'Farbe' => -1],
-            ['Wert' => 0xFF, 'Name' => '-', 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('SyrConnect.Warning', VARIABLETYPE_INTEGER, '', 1, 8, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => 0x01, 'Name' => $this->Translate('Update available'), 'Farbe' => -1],
-            ['Wert' => 0x04, 'Name' => $this->Translate('Update installed'), 'Farbe' => -1],
-            ['Wert' => 0x02, 'Name' => $this->Translate('Half-yearly maintenance'), 'Farbe' => -1],
-            ['Wert' => 0x03, 'Name' => $this->Translate('Annual maintenance'), 'Farbe' => -1],
-            ['Wert' => 0xFF, 'Name' => '-', 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('SyrConnect.Notification', VARIABLETYPE_INTEGER, '', 1, 8, 0, 0, '', $associations, $reInstall);
+    // Darstellung statt Variablenprofil (aufgerufen von CommonMaintainVariable(), nur wenn Darstellungen gewählt sind)
+    private function ModuleMaintainVariable(string $ident, string $profile, bool $withAction)
+    {
+        if ($profile == $this->VarProf_Profiles) {
+            $profile = 'SyrConnect.Profiles';
+        }
+        $def = $this->ModuleVarProfile($profile);
+        if ($def == false) {
+            return null;
+        }
+        return $this->VarProfile2Presentation($def, $withAction);
     }
 
     private function DeviceTypeMapping()

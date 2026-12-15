@@ -44,7 +44,7 @@ alle Funktionen sind über _RequestAction_ der jew. Variablen ansteuerbar
 Schaltet das Hauptventil (*true* = offen, *false* = geschlossen)
 
 `SyrConnect_SetActiveProfile(int $InstanzID, int $val)`<br>
-Setzt das aktive Profil. Es gibt ein Variablenprofil *SyrConnect.Profiles_\<InstanceID\>* in dem die im Gerät konfigurierten Profile hinterlegt werden müssen.
+Setzt das aktive Profil. Es gibt ein Variablenprofil *SyrConnect.Profiles_\<InstanceID\>* in dem die im Gerät konfigurierten Profile hinterlegt werden müssen (bei Darstellungen entsprechend in der Darstellung der Variable _Aktives Profil_).
 
 `SyrConnect_SwitchBuzzer(int $InstanzID, bool $val)`<br>
 Aktiviert/Deaktiviert den Alarmsummer
@@ -81,6 +81,8 @@ Löscht die aktuelle Meldung
 |                           |          |              | |
 | Aktualisierungsintervall  | int      | 60           | Intervall in Sekunden |
 |                           |          |              | |
+| Darstellungen statt Variablenprofilen verwenden | boolean | (s. Text) | ab Symcon 9.0: Variablen erhalten eine Darstellung statt des Variablenprofils – mit Aktion (Ventil, Profil, Alarmsummer) _Aufzählung_, sonst _Wertanzeige_. Bei Darstellungen legt das Modul keine Variablenprofile an, auch nicht das Profil der Instanz (*SyrConnect.Profiles_\<InstanceID\>*); vorhandene bleiben erhalten und lassen sich im Experten-Bereich mit „Nicht mehr benutzte Variablenprofile löschen“ entfernen (nur Profile, die keine Variable mehr verwendet; Verwendung z. B. in Skripten wird nicht geprüft). Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile |
+|                           |          |              | |
 
 #### Aktionen
 
@@ -93,7 +95,7 @@ Löscht die aktuelle Meldung
 
 ### Variablenprofile
 
-Es werden folgende Variablenprofile angelegt:
+Es werden folgende Variablenprofile angelegt (nur ohne Darstellungen, s. _Darstellungen statt Variablenprofilen verwenden_):
 * Boolean<br>
 SyrConnect.Buzzer,
 SyrConnect.ValveAction

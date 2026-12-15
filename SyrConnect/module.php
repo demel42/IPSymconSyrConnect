@@ -46,6 +46,8 @@ class SyrConnect extends IPSModule
 
         $this->RegisterPropertyBoolean('module_disable', false);
 
+        $this->RegisterPresentationProperty();
+
         $this->RegisterPropertyString('host', '');
         $this->RegisterPropertyInteger('port', 5333);
 
@@ -61,14 +63,6 @@ class SyrConnect extends IPSModule
 
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
-
-        $this->InstallVarProfiles(false);
-
-        $associations = [
-            ['Wert' => 1, 'Name' => $this->Translate('Present'), 'Farbe' => -1],
-            ['Wert' => 2, 'Name' => $this->Translate('Absent'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile($this->VarProf_Profiles, VARIABLETYPE_INTEGER, '', 1, 8, 0, 0, '', $associations, false);
 
         $this->RegisterTimer('UpdateStatus', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "UpdateStatus", "");');
 
@@ -148,6 +142,12 @@ class SyrConnect extends IPSModule
     {
         parent::ApplyChanges();
 
+        // Variablenprofile nur ohne Darstellungen anlegen; vorhandene bleiben erhalten
+        if ($this->UsePresentation() == false) {
+            $this->InstallVarProfiles(false);
+            $this->InstallInstanceVarProfiles();
+        }
+
         $this->MaintainReferences();
 
         if ($this->CheckPrerequisites() != false) {
@@ -173,55 +173,55 @@ class SyrConnect extends IPSModule
         $vpos = 1;
 
         $u = $this->Use4Ident('VLV');
-        $this->MaintainVariable('ValveState', $this->Translate('Shut-off valve status'), VARIABLETYPE_INTEGER, 'SyrConnect.ValveState', $vpos++, $u);
+        $this->CommonMaintainVariable('ValveState', $this->Translate('Shut-off valve status'), VARIABLETYPE_INTEGER, 'SyrConnect.ValveState', $vpos++, $u);
 
         $u = $this->Use4Ident('AB');
         $e = $this->Enable4Ident('AB');
-        $this->MaintainVariable('ValveAction', $this->Translate('Shut-off valve action'), VARIABLETYPE_BOOLEAN, 'SyrConnect.ValveAction', $vpos++, $u);
+        $this->CommonMaintainVariable('ValveAction', $this->Translate('Shut-off valve action'), VARIABLETYPE_BOOLEAN, 'SyrConnect.ValveAction', $vpos++, $u, $e);
         if ($u) {
             $this->MaintainAction('ValveAction', $e);
         }
 
         $u = $this->Use4Ident('PRF');
         $e = $this->Enable4Ident('PRF');
-        $this->MaintainVariable('ActiveProfile', $this->Translate('Active profile'), VARIABLETYPE_INTEGER, $this->VarProf_Profiles, $vpos++, $u);
+        $this->CommonMaintainVariable('ActiveProfile', $this->Translate('Active profile'), VARIABLETYPE_INTEGER, $this->VarProf_Profiles, $vpos++, $u, $e);
         if ($u) {
             $this->MaintainAction('ActiveProfile', $e);
         }
 
         $u = $this->Use4Ident('DSV');
-        $this->MaintainVariable('MicroleakageTestState', $this->Translate('Micro leakage test'), VARIABLETYPE_INTEGER, 'SyrConnect.MicroleakageTestState', $vpos++, $u);
+        $this->CommonMaintainVariable('MicroleakageTestState', $this->Translate('Micro leakage test'), VARIABLETYPE_INTEGER, 'SyrConnect.MicroleakageTestState', $vpos++, $u);
 
         $u = $this->Use4Ident('BUZ');
         $e = $this->Enable4Ident('BUZ');
-        $this->MaintainVariable('Buzzer', $this->Translate('Audible alarm'), VARIABLETYPE_BOOLEAN, 'SyrConnect.Buzzer', $vpos++, $u);
+        $this->CommonMaintainVariable('Buzzer', $this->Translate('Audible alarm'), VARIABLETYPE_BOOLEAN, 'SyrConnect.Buzzer', $vpos++, $u, $e);
         if ($u) {
             $this->MaintainAction('Buzzer', $e);
         }
 
         $u = $this->Use4Ident('BAT');
-        $this->MaintainVariable('BatteryVoltage', $this->Translate('Battery voltage'), VARIABLETYPE_FLOAT, 'SyrConnect.Voltage', $vpos++, $u);
+        $this->CommonMaintainVariable('BatteryVoltage', $this->Translate('Battery voltage'), VARIABLETYPE_FLOAT, 'SyrConnect.Voltage', $vpos++, $u);
 
         $u = $this->Use4Ident('CEL');
-        $this->MaintainVariable('Temperature', $this->Translate('Temperature'), VARIABLETYPE_FLOAT, 'SyrConnect.Temperature', $vpos++, $u);
+        $this->CommonMaintainVariable('Temperature', $this->Translate('Temperature'), VARIABLETYPE_FLOAT, 'SyrConnect.Temperature', $vpos++, $u);
 
         $u = $this->Use4Ident('CND');
-        $this->MaintainVariable('Conductivity', $this->Translate('Conductivity'), VARIABLETYPE_INTEGER, 'SyrConnect.Conductivity', $vpos++, $u);
+        $this->CommonMaintainVariable('Conductivity', $this->Translate('Conductivity'), VARIABLETYPE_INTEGER, 'SyrConnect.Conductivity', $vpos++, $u);
 
         $u = $this->Use4Ident('BAR');
-        $this->MaintainVariable('InputPressure', $this->Translate('Input pressure'), VARIABLETYPE_FLOAT, 'SyrConnect.Pressure', $vpos++, $u);
+        $this->CommonMaintainVariable('InputPressure', $this->Translate('Input pressure'), VARIABLETYPE_FLOAT, 'SyrConnect.Pressure', $vpos++, $u);
 
         $u = $this->Use4Ident('FLO');
-        $this->MaintainVariable('CurrentFlow', $this->Translate('Current flow'), VARIABLETYPE_INTEGER, 'SyrConnect.Flow', $vpos++, $u);
+        $this->CommonMaintainVariable('CurrentFlow', $this->Translate('Current flow'), VARIABLETYPE_INTEGER, 'SyrConnect.Flow', $vpos++, $u);
 
         $u = $this->Use4Ident('AVO');
-        $this->MaintainVariable('CurrentWithdrawal', $this->Translate('Current withdrawal'), VARIABLETYPE_FLOAT, 'SyrConnect.Volume', $vpos++, $u);
+        $this->CommonMaintainVariable('CurrentWithdrawal', $this->Translate('Current withdrawal'), VARIABLETYPE_FLOAT, 'SyrConnect.Volume', $vpos++, $u);
 
         $u = $this->Use4Ident('LTV');
-        $this->MaintainVariable('LastWithdrawal', $this->Translate('Last withdrawal'), VARIABLETYPE_FLOAT, 'SyrConnect.Volume', $vpos++, $u);
+        $this->CommonMaintainVariable('LastWithdrawal', $this->Translate('Last withdrawal'), VARIABLETYPE_FLOAT, 'SyrConnect.Volume', $vpos++, $u);
 
         $u = $this->Use4Ident('VOL');
-        $this->MaintainVariable('CumulativeWithdrawal', $this->Translate('Cumulative withdrawal'), VARIABLETYPE_FLOAT, 'SyrConnect.Volume', $vpos++, $u);
+        $this->CommonMaintainVariable('CumulativeWithdrawal', $this->Translate('Cumulative withdrawal'), VARIABLETYPE_FLOAT, 'SyrConnect.Volume', $vpos++, $u);
 
         $u = $this->Use4Ident('ALA');
         switch ($device_type) {
@@ -232,24 +232,24 @@ class SyrConnect extends IPSModule
                 $prf = 'SyrConnect.Alarm';
                 break;
         }
-        $this->MaintainVariable('CurrentAlarm', $this->Translate('Current alarm'), VARIABLETYPE_INTEGER, $prf, $vpos++, $u);
+        $this->CommonMaintainVariable('CurrentAlarm', $this->Translate('Current alarm'), VARIABLETYPE_INTEGER, $prf, $vpos++, $u);
 
         $u = $this->Use4Ident('WRN');
-        $this->MaintainVariable('CurrentWarning', $this->Translate('Current warning'), VARIABLETYPE_INTEGER, 'SyrConnect.Warning', $vpos++, $u);
+        $this->CommonMaintainVariable('CurrentWarning', $this->Translate('Current warning'), VARIABLETYPE_INTEGER, 'SyrConnect.Warning', $vpos++, $u);
 
         $u = $this->Use4Ident('NOT');
-        $this->MaintainVariable('CurrentNotification', $this->Translate('Current notification'), VARIABLETYPE_INTEGER, 'SyrConnect.Notification', $vpos++, $u);
+        $this->CommonMaintainVariable('CurrentNotification', $this->Translate('Current notification'), VARIABLETYPE_INTEGER, 'SyrConnect.Notification', $vpos++, $u);
 
         $u = $this->Use4Ident('PFx');
-        $this->MaintainVariable('FlowleakageLimit', $this->Translate('Flow leakage limitation'), VARIABLETYPE_INTEGER, 'SyrConnect.Flowleakage', $vpos++, $u);
-        $this->MaintainVariable('FlowleakageUtilization', $this->Translate('Flow leakage utilization'), VARIABLETYPE_INTEGER, 'SyrConnect.Utilization', $vpos++, $u);
+        $this->CommonMaintainVariable('FlowleakageLimit', $this->Translate('Flow leakage limitation'), VARIABLETYPE_INTEGER, 'SyrConnect.Flowleakage', $vpos++, $u);
+        $this->CommonMaintainVariable('FlowleakageUtilization', $this->Translate('Flow leakage utilization'), VARIABLETYPE_INTEGER, 'SyrConnect.Utilization', $vpos++, $u);
 
         $u = $this->Use4Ident('PVx');
-        $this->MaintainVariable('VolumeleakageLimit', $this->Translate('Volume leakage limitation'), VARIABLETYPE_INTEGER, 'SyrConnect.Volumeleakage', $vpos++, $u);
-        $this->MaintainVariable('VolumeleakageUtilization', $this->Translate('Volume leakage utilization'), VARIABLETYPE_INTEGER, 'SyrConnect.Utilization', $vpos++, $u);
+        $this->CommonMaintainVariable('VolumeleakageLimit', $this->Translate('Volume leakage limitation'), VARIABLETYPE_INTEGER, 'SyrConnect.Volumeleakage', $vpos++, $u);
+        $this->CommonMaintainVariable('VolumeleakageUtilization', $this->Translate('Volume leakage utilization'), VARIABLETYPE_INTEGER, 'SyrConnect.Utilization', $vpos++, $u);
 
         $u = $this->Use4Ident('PTx');
-        $this->MaintainVariable('TimeleakageLimit', $this->Translate('Time leakage limitation'), VARIABLETYPE_INTEGER, 'SyrConnect.Timeleakage', $vpos++, $u);
+        $this->CommonMaintainVariable('TimeleakageLimit', $this->Translate('Time leakage limitation'), VARIABLETYPE_INTEGER, 'SyrConnect.Timeleakage', $vpos++, $u);
 
         $module_disable = $this->ReadPropertyBoolean('module_disable');
         if ($module_disable) {
@@ -316,6 +316,8 @@ class SyrConnect extends IPSModule
             'minimum' => 0,
             'caption' => 'Update interval',
         ];
+
+        $formElements[] = $this->GetPresentationFormItem();
 
         return $formElements;
     }
