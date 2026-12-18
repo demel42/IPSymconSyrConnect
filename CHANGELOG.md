@@ -1,5 +1,15 @@
 # Versions-Historie
 
+- 1.5 @ 18.12.2026 11:16
+  - Änderung: Konfigurationsformular: Panel „Protokollierung und Debug“ (Geheimnisse im Debug anzeigen), Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
+  - Änderung: Mindestversion Symcon 8.0
+  - update submodule CommonStubs
+    - Formular: Panel „Protokollierung und Debug“, Modul-Informationen als Dialog und auch im Debug
+    - Darstellungen: negative Werte in roter Schrift, Wertanzeige mit Abstufung der Einheit, Dauer, Datenrate
+    - AdjustAction() stellt die Darstellung passend zur Aktion um
+    - CheckVarProfile4Value(): Texte auch ohne angelegtes Variablenprofil (Darstellungen)
+    - bestehende Instanzen behalten beim Update die Variablenprofile (über `Migrate()`)
+
 - 1.4 @ 15.12.2026 15:41
   - Neu: Darstellungen statt Variablenprofilen (Einstellung „Darstellungen statt Variablenprofilen verwenden“, ab Symcon 9.0; Voreinstellung bei neu angelegten Instanzen: Darstellungen); dann werden keine Variablenprofile angelegt, auch nicht das Profil der Instanz (Profile)
   - Neu: bei Darstellungen im Experten-Bereich „Nicht mehr benutzte Variablenprofile löschen“ (mit Rückfrage) statt „Variablenprofile erneut einrichten“
