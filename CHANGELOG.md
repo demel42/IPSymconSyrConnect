@@ -1,5 +1,13 @@
 # Versions-Historie
 
+- 2.0 @ 20.12.2026 09:30
+  - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
+    - die Statusvariablen sind schreibgeschützt, `SetValue()` aus eigenen Skripten ist nicht mehr möglich
+  - Änderung: Mindestversion Symcon 8.2
+  - interne Änderungen
+  - update submodule CommonStubs
+    - Unterstützung von `IPSModuleStrict`
+
 - 1.5 @ 18.12.2026 11:16
   - Änderung: Konfigurationsformular: Panel „Protokollierung und Debug“ (Geheimnisse im Debug anzeigen), Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
   - Änderung: Mindestversion Symcon 8.0

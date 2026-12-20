@@ -62,7 +62,7 @@ trait SyrConnectLocalLib
     public static $MICROLEAKAGE_TEST_ABORTED = 2;
     public static $MICROLEAKAGE_TEST_SKIPPED = 3;
 
-    private function ModuleVarProfile(string $ident)
+    private function ModuleVarProfile(string $ident): false|array
     {
         switch ($ident) {
             case 'SyrConnect.ValveAction':
@@ -430,7 +430,7 @@ trait SyrConnectLocalLib
         return $def;
     }
 
-    private function ModuleVarProfileNames()
+    private function ModuleVarProfileNames(): array
     {
         return [
             'SyrConnect.ValveAction',
@@ -457,7 +457,7 @@ trait SyrConnectLocalLib
         ];
     }
 
-    private function InstallVarProfiles(bool $reInstall = false)
+    private function InstallVarProfiles(bool $reInstall = false): void
     {
         if ($reInstall) {
             $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
@@ -470,14 +470,14 @@ trait SyrConnectLocalLib
         }
     }
 
-    private function InstanceVarProfileNames()
+    private function InstanceVarProfileNames(): array
     {
         return [
             $this->VarProf_Profiles,
         ];
     }
 
-    private function InstallInstanceVarProfiles()
+    private function InstallInstanceVarProfiles(): void
     {
         $def = $this->ModuleVarProfile('SyrConnect.Profiles');
         $this->CreateVarProfile($this->VarProf_Profiles, $def['varType'], $def['suffix'], $def['min'], $def['max'], $def['stepSize'], $def['digits'], $def['icon'], $def['associations'], false);
@@ -496,7 +496,7 @@ trait SyrConnectLocalLib
         return $this->VarProfile2Presentation($def, $withAction);
     }
 
-    private function DeviceTypeMapping()
+    private function DeviceTypeMapping(): array
     {
         return [
             self::$DEVICE_TYPE_NONE          => 'none',
@@ -532,7 +532,7 @@ trait SyrConnectLocalLib
         return $opts;
     }
 
-    private function ValveStateMapping()
+    private function ValveStateMapping(): array
     {
         return [
             self::$VALVE_STATE_CLOSED  => 'closed',
@@ -553,7 +553,7 @@ trait SyrConnectLocalLib
         return $s;
     }
 
-    private function WlanStateMapping()
+    private function WlanStateMapping(): array
     {
         return [
             self::$WLAN_STATE_DISCONNECTED => 'not connected',
@@ -573,7 +573,7 @@ trait SyrConnectLocalLib
         return $s;
     }
 
-    private function MicroleakageTestStateStateMapping()
+    private function MicroleakageTestStateStateMapping(): array
     {
         return [
             self::$MICROLEAKAGE_TEST_INACTIVE => 'not active',

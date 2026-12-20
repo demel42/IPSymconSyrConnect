@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class SyrConnect extends IPSModule
+class SyrConnect extends IPSModuleStrict
 {
     use SyrConnect\StubsCommonLib;
     use SyrConnectLocalLib;
@@ -25,7 +25,7 @@ class SyrConnect extends IPSModule
         return $semaphoreTM;
     }
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -40,7 +40,7 @@ class SyrConnect extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -69,7 +69,7 @@ class SyrConnect extends IPSModule
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
 
-    public function Destroy()
+    public function Destroy(): void
     {
         if (IPS_InstanceExists($this->InstanceID) == false) {
             $idents = [
@@ -84,7 +84,7 @@ class SyrConnect extends IPSModule
         parent::Destroy();
     }
 
-    public function Migrate($JSONData)
+    public function Migrate(string $JSONData): string
     {
         parent::Migrate($JSONData);
 
@@ -96,7 +96,7 @@ class SyrConnect extends IPSModule
         return $changed ? $this->MigrateEncode($data) : '';
     }
 
-    public function MessageSink($timestamp, $senderID, $message, $data)
+    public function MessageSink(int $timestamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($timestamp, $senderID, $message, $data);
 
@@ -108,7 +108,7 @@ class SyrConnect extends IPSModule
         }
     }
 
-    private function CheckModuleConfiguration()
+    private function CheckModuleConfiguration(): array
     {
         $r = [];
 
@@ -127,7 +127,7 @@ class SyrConnect extends IPSModule
         return $r;
     }
 
-    private function CheckModuleUpdate(array $oldInfo, array $newInfo)
+    private function CheckModuleUpdate(array $oldInfo, array $newInfo): array
     {
         $r = [];
 
@@ -138,7 +138,7 @@ class SyrConnect extends IPSModule
         return $r;
     }
 
-    private function CompleteModuleUpdate(array $oldInfo, array $newInfo)
+    private function CompleteModuleUpdate(array $oldInfo, array $newInfo): string
     {
         if ($this->version2num($oldInfo) < $this->version2num('1.3.1')) {
             // Einheit "ºC" (Ordinalzeichen) => "°C" (Gradzeichen)
@@ -150,7 +150,7 @@ class SyrConnect extends IPSModule
         return '';
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -387,7 +387,7 @@ class SyrConnect extends IPSModule
         return $formActions;
     }
 
-    private function SetUpdateInterval(?int $sec = null)
+    private function SetUpdateInterval(?int $sec = null): void
     {
         if ($sec == '') {
             $sec = $this->ReadPropertyInteger('update_interval');
@@ -395,7 +395,7 @@ class SyrConnect extends IPSModule
         $this->MaintainTimer('UpdateStatus', $sec * 1000);
     }
 
-    private function TestAccess()
+    private function TestAccess(): void
     {
         $this->serverFailed = false;
 
@@ -547,7 +547,7 @@ class SyrConnect extends IPSModule
         return $b;
     }
 
-    private function ExtractData($jdata, $func, &$data)
+    private function ExtractData($jdata, $func, &$data): bool
     {
         if (is_array($jdata) == false) {
             return false;
@@ -562,7 +562,7 @@ class SyrConnect extends IPSModule
         return true;
     }
 
-    private function UpdateStatus()
+    private function UpdateStatus(): void
     {
         $this->serverFailed = false;
 
@@ -762,7 +762,7 @@ class SyrConnect extends IPSModule
         return $r;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->LocalRequestAction($ident, $value)) {
             return;
@@ -948,7 +948,7 @@ class SyrConnect extends IPSModule
         case 'WFK':		// WLAN Key
      */
 
-    private function RetrieveData($func, &$data)
+    private function RetrieveData($func, &$data): bool
     {
         $host = $this->ReadPropertyString('host');
         $port = $this->ReadPropertyInteger('port');
@@ -1013,7 +1013,7 @@ class SyrConnect extends IPSModule
         return true;
     }
 
-    private function SetNoBulkCall($reason)
+    private function SetNoBulkCall($reason): void
     {
         $this->SendDebug(__FUNCTION__, 'bulk call "all" not supported (' . $reason . ')', 0);
         // nur einmal melden: danach ist der Status ungültig und es wird bis zur Änderung der Konfiguration nicht mehr abgerufen
@@ -1069,7 +1069,7 @@ class SyrConnect extends IPSModule
         return $ret == 'OK';
     }
 
-    private function do_HttpRequest($url, &$httpcode = null)
+    private function do_HttpRequest($url, &$httpcode = null): false|string
     {
         $this->SendDebug(__FUNCTION__, 'http-get: url=' . $url, 0);
 
