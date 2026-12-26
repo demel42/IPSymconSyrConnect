@@ -94,7 +94,7 @@ Löscht die aktuelle Meldung
 | Zustand prüfen             | Basisdaten des Geräts zur Überprüfung abrufen und darstellen |
 | Aktualisiere Status        | Daten manuell abrufen |
 |                            | |
-| Modul-Informationen, Ressourcenverbrauch | Experten-Bereich: Angaben zum Modul bzw. zum Ressourcenverbrauch der Instanz (als Dialog) |
+| Modul-Informationen, Ressourcenverbrauch | Panel _Protokollierung und Debug_: Angaben zum Modul bzw. zum Ressourcenverbrauch der Instanz (als Dialog) |
 
 Im Panel _Protokollierung und Debug_ lassen sich Geheimnisse (Token, Passwörter, Schlüssel), die im Debug normalerweise maskiert erscheinen, für eine einstellbare Zeit im Klartext anzeigen; der Experten-Bereich enthält Modul-Informationen und Ressourcenverbrauch.
 

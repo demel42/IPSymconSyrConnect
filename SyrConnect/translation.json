@@ -3,10 +3,10 @@
 		"de": {
 			"Syr Connect": "Syr Connect",
 
-			"__function__": "CheckModuleUpdate",
+			"__function: CheckModuleUpdate__": "",
 			"Display error in variableprofile 'SyrConnect.Temperature'": "Darstellungsfehler im Variablenprofil 'SyrConnect.Temperature'",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
 			"Hostname must be specified": "Host muss angegeben sein",
 			"Device type must be specified": "Gerätetyp muss angegeben sein",
 
@@ -25,7 +25,7 @@
 			"Update interval": "Aktualisierungsintervall",
 			"Seconds": "Sekunden",
 
-			"__variableprofile__": "SyrConnect.Profiles",
+			"__variableprofile: SyrConnect.Profiles__": "",
 			"Present": "Anwesend",
 			"Absent": "Abwesend",
 
@@ -59,7 +59,7 @@
 			"Test access": "Zugriff prüfen",
 			"Update status": "Aktualisiere Status",
 
-			"__action__": "TestAccess",
+			"__action: TestAccess__": "",
 			"Model": "Modell",
 			"Firmware": "Firmware",
 			"Serial number": "Seriennummer",

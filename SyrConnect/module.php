@@ -367,7 +367,6 @@ class SyrConnect extends IPSModuleStrict
             'expanded'  => false,
             'items'     => [
                 $this->GetInstallVarProfilesFormItem(),
-                $this->GetInformationFormItem(),
             ],
         ];
 
@@ -1100,9 +1099,6 @@ class SyrConnect extends IPSModuleStrict
             $cerror = $cerrno ? curl_error($ch) : '';
             $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $curl_info = curl_getinfo($ch);
-            if (IPS_GetKernelVersion() < 8.5) {
-                curl_close($ch);
-            }
             $retry = $cerrno == 7 /* CURLE_COULDNT_CONNECT */ && $retries < $max_retries;
             if ($retry) {
                 $retries++;
